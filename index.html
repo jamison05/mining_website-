@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Water Clarity, Oxygen, and Wildlife Simulation</title>
+  <title>Water Clarity, Oxygen, and Wildlife Challenge</title>
   <style>
     :root {
       --bg1: #e9f7ff;
       --bg2: #f7fcff;
-      --panel: rgba(255,255,255,0.92);
+      --panel: rgba(255,255,255,0.94);
       --border: #cfe3ef;
       --text: #173042;
       --muted: #527184;
@@ -20,7 +20,6 @@
     }
 
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       font-family: Arial, Helvetica, sans-serif;
@@ -31,15 +30,14 @@
     .app {
       min-height: 100vh;
       display: grid;
-      grid-template-columns: minmax(280px, 360px) 1fr;
-      gap: 20px;
-      padding: 20px;
-      max-width: 1400px;
+      grid-template-columns: minmax(300px, 390px) 1fr;
+      gap: 18px;
+      padding: 18px;
+      max-width: 1500px;
       margin: 0 auto;
     }
 
-    .panel,
-    .sim-card {
+    .panel, .sim-card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 18px;
@@ -47,39 +45,32 @@
     }
 
     .panel {
-      padding: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
+      overflow: auto;
     }
 
-    .panel h1 {
-      margin: 0;
-      font-size: clamp(1.4rem, 2vw, 2rem);
-      line-height: 1.15;
-    }
+    h1, h2, h3, p { margin: 0; }
+    .panel h1 { font-size: clamp(1.35rem, 2vw, 1.95rem); line-height: 1.15; }
+    .subtext { color: var(--muted); line-height: 1.45; }
 
-    .panel p {
-      margin: 0;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .control-group {
+    .control-block {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(255,255,255,0.72);
       display: grid;
-      gap: 8px;
+      gap: 10px;
     }
 
     .label-row {
       display: flex;
       justify-content: space-between;
+      gap: 10px;
       align-items: center;
-      gap: 12px;
       font-weight: bold;
-    }
-
-    .label-row span:last-child {
-      color: var(--accent);
     }
 
     input[type="range"] {
@@ -88,17 +79,22 @@
       cursor: pointer;
     }
 
-    .button-row {
+    .pollution-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .buttons, .challenge-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
 
     button {
       border: none;
       border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.98rem;
+      padding: 11px 12px;
+      font-size: 0.96rem;
       font-weight: bold;
       cursor: pointer;
       background: var(--accent);
@@ -106,14 +102,10 @@
       transition: transform 0.12s ease, opacity 0.12s ease;
     }
 
-    button.secondary {
-      background: #5b7280;
-    }
-
-    button:hover {
-      transform: translateY(-1px);
-      opacity: 0.95;
-    }
+    button.secondary { background: #617887; }
+    button.good { background: var(--good); }
+    button.warn { background: var(--warn); }
+    button:hover { transform: translateY(-1px); opacity: 0.96; }
 
     .metrics {
       display: grid;
@@ -125,19 +117,11 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
-      background: rgba(255,255,255,0.7);
+      background: rgba(255,255,255,0.74);
     }
 
-    .metric-title {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .metric-value {
-      font-size: 1.4rem;
-      font-weight: bold;
-    }
+    .metric-title { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    .metric-value { font-size: 1.35rem; font-weight: bold; }
 
     .status {
       padding: 10px 12px;
@@ -147,112 +131,96 @@
       text-align: center;
     }
 
-    .legend {
+    .species-list {
       display: grid;
       gap: 8px;
       font-size: 0.95rem;
-      color: var(--muted);
     }
 
-    .legend div {
-      display: flex;
+    .species-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
       align-items: center;
-      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      background: rgba(255,255,255,0.7);
     }
 
-    .dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      display: inline-block;
-    }
+    .species-item .name { font-weight: bold; }
+    .species-item .tol { color: var(--muted); font-size: 0.88rem; }
+    .alive { color: var(--good); font-weight: bold; }
+    .stressed { color: var(--warn); font-weight: bold; }
+    .gone { color: var(--bad); font-weight: bold; }
 
     .sim-card {
       padding: 14px;
       display: grid;
-      grid-template-rows: auto 1fr auto;
-      min-height: 620px;
-      overflow: hidden;
+      grid-template-rows: auto minmax(360px, 1fr) auto auto;
+      gap: 12px;
     }
 
     .sim-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding: 4px 6px 14px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .sim-top h2 {
-      margin: 0;
-      font-size: clamp(1.1rem, 1.8vw, 1.5rem);
-    }
-
-    .sim-note {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
+    .sim-note { color: var(--muted); font-size: 0.94rem; }
 
     .pond {
       position: relative;
-      min-height: 460px;
+      min-height: 430px;
       border-radius: 18px;
       overflow: hidden;
       border: 1px solid var(--border);
       background: linear-gradient(180deg, #a9dfff 0%, #74b8e4 18%, #2f86c7 55%, #1f5e8d 100%);
     }
 
-    .sky-glow {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.55), transparent 42%);
-      pointer-events: none;
+    .sky-glow, .sun-rays, .turbidity, .algae {
+      position: absolute; inset: 0; pointer-events: none;
     }
 
-    .shore {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 70px;
-      background: linear-gradient(180deg, #82623e, #644826);
-    }
-
-    .sediment {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 70px;
-      height: 90px;
-      background: rgba(116, 86, 50, 0.6);
-      filter: blur(1px);
+    .sky-glow { background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.55), transparent 42%); }
+    .sun-rays {
+      background: linear-gradient(110deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 18%, transparent 35%, rgba(255,255,255,0.10) 53%, transparent 70%);
       transition: opacity 0.4s ease;
     }
-
     .turbidity {
-      position: absolute;
-      inset: 0;
       background:
         radial-gradient(circle at 20% 30%, rgba(184,145,88,0.20), transparent 22%),
         radial-gradient(circle at 70% 50%, rgba(184,145,88,0.18), transparent 26%),
         radial-gradient(circle at 40% 70%, rgba(184,145,88,0.18), transparent 20%),
         radial-gradient(circle at 80% 80%, rgba(184,145,88,0.18), transparent 18%);
       mix-blend-mode: multiply;
-      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .algae {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(62,164,70,0.23), transparent 13%),
+        radial-gradient(circle at 72% 24%, rgba(62,164,70,0.20), transparent 14%),
+        radial-gradient(circle at 52% 38%, rgba(62,164,70,0.18), transparent 16%),
+        radial-gradient(circle at 33% 54%, rgba(62,164,70,0.19), transparent 18%),
+        radial-gradient(circle at 82% 62%, rgba(62,164,70,0.18), transparent 16%);
       transition: opacity 0.4s ease;
     }
 
-    .sun-rays {
+    .shore {
       position: absolute;
-      inset: 0;
-      background: linear-gradient(110deg,
-        rgba(255,255,255,0.22) 0%,
-        rgba(255,255,255,0.06) 18%,
-        transparent 35%,
-        rgba(255,255,255,0.10) 53%,
-        transparent 70%);
-      pointer-events: none;
+      left: 0; right: 0; bottom: 0;
+      height: 72px;
+      background: linear-gradient(180deg, #82623e, #644826);
+    }
+
+    .sediment {
+      position: absolute;
+      left: 0; right: 0; bottom: 72px;
+      height: 92px;
+      background: rgba(116, 86, 50, 0.6);
+      filter: blur(1px);
       transition: opacity 0.4s ease;
     }
 
@@ -263,17 +231,17 @@
       will-change: transform;
     }
 
-    .fish { font-size: clamp(1.4rem, 2vw, 2rem); }
-    .plant { font-size: clamp(1.6rem, 2.4vw, 2.3rem); }
-    .bug { font-size: clamp(1.1rem, 1.6vw, 1.4rem); }
-    .snail { font-size: clamp(1.2rem, 1.8vw, 1.6rem); }
-    .frog { font-size: clamp(1.4rem, 2vw, 1.8rem); }
+    .fish { font-size: clamp(1.3rem, 2vw, 1.95rem); }
+    .plant { font-size: clamp(1.5rem, 2.3vw, 2.2rem); }
+    .bug { font-size: clamp(1.1rem, 1.6vw, 1.35rem); }
+    .frog { font-size: clamp(1.3rem, 1.9vw, 1.7rem); }
+    .mussel { font-size: clamp(1.15rem, 1.7vw, 1.5rem); }
+    .mayfly { font-size: clamp(1rem, 1.5vw, 1.25rem); }
 
     .bubble {
       position: absolute;
-      bottom: 85px;
-      width: 12px;
-      height: 12px;
+      bottom: 88px;
+      width: 12px; height: 12px;
       border-radius: 50%;
       border: 2px solid rgba(255,255,255,0.8);
       background: rgba(255,255,255,0.15);
@@ -283,16 +251,22 @@
 
     @keyframes rise {
       from { transform: translateY(0) scale(0.8); opacity: 0.75; }
-      to   { transform: translateY(-300px) scale(1.25); opacity: 0; }
+      to { transform: translateY(-300px) scale(1.25); opacity: 0; }
     }
 
-    .explain {
-      margin-top: 14px;
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
-      color: var(--muted);
-      line-height: 1.5;
-      font-size: 0.97rem;
+    .graph-wrap {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      background: rgba(255,255,255,0.72);
+    }
+
+    canvas {
+      width: 100%;
+      height: 220px;
+      display: block;
+      background: linear-gradient(180deg, rgba(246,252,255,1), rgba(234,246,252,1));
+      border-radius: 10px;
     }
 
     .footer-row {
@@ -300,47 +274,21 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      padding: 12px 6px 2px;
       color: var(--muted);
       font-size: 0.92rem;
+      padding: 0 4px;
     }
 
-    @media (max-width: 980px) {
-      .app {
-        grid-template-columns: 1fr;
-      }
-
-      .sim-card {
-        min-height: auto;
-      }
+    @media (max-width: 1020px) {
+      .app { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 640px) {
-      .app {
-        padding: 12px;
-        gap: 12px;
-      }
-
-      .panel,
-      .sim-card {
-        border-radius: 14px;
-      }
-
-      .metrics {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .button-row {
-        grid-template-columns: 1fr;
-      }
-
-      .pond {
-        min-height: 380px;
-      }
-
-      .footer-row {
-        font-size: 0.86rem;
-      }
+      .app { padding: 12px; gap: 12px; }
+      .panel, .sim-card { border-radius: 14px; }
+      .buttons, .challenge-buttons, .metrics { grid-template-columns: 1fr; }
+      .pond { min-height: 360px; }
+      canvas { height: 200px; }
     }
   </style>
 </head>
@@ -348,81 +296,98 @@
   <div class="app">
     <aside class="panel">
       <div>
-        <h1>Water Clarity, Oxygen, and Wildlife</h1>
-        <p>
-          Use the slider to change water clarity. Clearer water lets more light reach underwater plants,
-          which helps oxygen levels and supports more wildlife.
-        </p>
+        <h1>Water Clarity, Oxygen, and Wildlife Challenge</h1>
+        <p class="subtext">Manage a pond ecosystem. Pollution lowers clarity, changes oxygen, and affects different species in different ways.</p>
       </div>
 
-      <div class="control-group">
+      <div class="control-block">
         <div class="label-row">
           <label for="clarity">Water clarity</label>
-          <span id="clarityLabel">70%</span>
+          <span id="clarityLabel">72%</span>
         </div>
-        <input id="clarity" type="range" min="0" max="100" value="70" />
+        <input id="clarity" type="range" min="0" max="100" value="72" />
       </div>
 
-      <div class="button-row">
-        <button id="stormBtn">Storm Runoff</button>
+      <div class="control-block">
+        <h3>Pollution sources</h3>
+        <div class="pollution-grid">
+          <div>
+            <div class="label-row"><label for="runoff">Soil runoff</label><span id="runoffLabel">20%</span></div>
+            <input id="runoff" type="range" min="0" max="100" value="20" />
+          </div>
+          <div>
+            <div class="label-row"><label for="fertilizer">Fertilizer</label><span id="fertilizerLabel">15%</span></div>
+            <input id="fertilizer" type="range" min="0" max="100" value="15" />
+          </div>
+          <div>
+            <div class="label-row"><label for="waste">Organic waste</label><span id="wasteLabel">12%</span></div>
+            <input id="waste" type="range" min="0" max="100" value="12" />
+          </div>
+          <div>
+            <div class="label-row"><label for="temperature">Warm water</label><span id="temperatureLabel">25%</span></div>
+            <input id="temperature" type="range" min="0" max="100" value="25" />
+          </div>
+        </div>
+      </div>
+
+      <div class="buttons">
+        <button id="stormBtn" class="warn">Storm runoff</button>
+        <button id="cleanupBtn" class="good">Cleanup action</button>
+        <button id="randomBtn">Random event</button>
         <button id="resetBtn" class="secondary">Reset</button>
       </div>
 
+      <div class="control-block">
+        <h3>Challenge mode</h3>
+        <p class="subtext" id="challengeText">Keep oxygen above 6.5 mg/L and at least 4 species healthy for 30 seconds.</p>
+        <div class="challenge-buttons">
+          <button id="startChallengeBtn">Start challenge</button>
+          <button id="stopChallengeBtn" class="secondary">Stop challenge</button>
+        </div>
+      </div>
+
       <div class="metrics">
-        <div class="metric">
-          <div class="metric-title">Dissolved Oxygen</div>
-          <div class="metric-value" id="oxygenValue">7.9 mg/L</div>
-        </div>
-        <div class="metric">
-          <div class="metric-title">Wildlife Health</div>
-          <div class="metric-value" id="wildlifeValue">78%</div>
-        </div>
-        <div class="metric">
-          <div class="metric-title">Plant Growth</div>
-          <div class="metric-value" id="plantValue">74%</div>
-        </div>
-        <div class="metric">
-          <div class="metric-title">Turbidity</div>
-          <div class="metric-value" id="turbidityValue">Low</div>
-        </div>
+        <div class="metric"><div class="metric-title">Dissolved Oxygen</div><div class="metric-value" id="oxygenValue">8.0 mg/L</div></div>
+        <div class="metric"><div class="metric-title">Wildlife Health</div><div class="metric-value" id="wildlifeValue">80%</div></div>
+        <div class="metric"><div class="metric-title">Plant Growth</div><div class="metric-value" id="plantValue">76%</div></div>
+        <div class="metric"><div class="metric-title">Score</div><div class="metric-value" id="scoreValue">0</div></div>
       </div>
 
       <div id="statusBox" class="status">Healthy habitat</div>
 
-      <div class="legend">
-        <div><span class="dot" style="background:#2d9b57"></span> Clear water supports plants and oxygen.</div>
-        <div><span class="dot" style="background:#d08b28"></span> Murkier water reduces sunlight.</div>
-        <div><span class="dot" style="background:#c94848"></span> Very cloudy water stresses aquatic life.</div>
+      <div class="control-block">
+        <h3>Wildlife species</h3>
+        <div class="species-list" id="speciesList"></div>
       </div>
 
-      <div class="explain" id="explanation">
-        Clear water allows sunlight to penetrate deeper. Plants photosynthesize more, oxygen stays higher,
-        and fish, insects, and amphibians are more likely to thrive.
+      <div class="control-block">
+        <h3>Explanation</h3>
+        <p class="subtext" id="explanation">Clear water and moderate conditions support more photosynthesis, better oxygen levels, and stronger wildlife survival.</p>
       </div>
     </aside>
 
     <main class="sim-card">
       <div class="sim-top">
         <h2>Interactive Pond Model</h2>
-        <div class="sim-note">Responsive single-file simulation for GitHub Pages</div>
+        <div class="sim-note">Single-file responsive HTML for GitHub Pages</div>
       </div>
 
       <div class="pond" id="pond">
         <div class="sky-glow"></div>
         <div class="sun-rays" id="sunRays"></div>
         <div class="turbidity" id="turbidityLayer"></div>
+        <div class="algae" id="algaeLayer"></div>
         <div class="sediment" id="sedimentLayer"></div>
 
-        <div class="organism fish" id="fish1" style="left:14%; top:38%;">🐟</div>
-        <div class="organism fish" id="fish2" style="left:70%; top:48%;">🐠</div>
-        <div class="organism fish" id="fish3" style="left:52%; top:30%;">🐟</div>
-        <div class="organism frog" id="frog1" style="left:82%; top:20%;">🐸</div>
-        <div class="organism bug" id="bug1" style="left:28%; top:16%;">🪰</div>
-        <div class="organism snail" id="snail1" style="left:10%; top:72%;">🐌</div>
-        <div class="organism plant" id="plant1" style="left:16%; top:63%;">🌿</div>
-        <div class="organism plant" id="plant2" style="left:34%; top:66%;">🌱</div>
-        <div class="organism plant" id="plant3" style="left:58%; top:68%;">🌿</div>
-        <div class="organism plant" id="plant4" style="left:76%; top:64%;">🌱</div>
+        <div class="organism fish" id="bass" style="left:16%; top:38%;">🐟</div>
+        <div class="organism fish" id="trout" style="left:64%; top:32%;">🐠</div>
+        <div class="organism frog" id="frog" style="left:80%; top:18%;">🐸</div>
+        <div class="organism bug mayfly" id="mayfly" style="left:28%; top:14%;">🪰</div>
+        <div class="organism mussel" id="mussel" style="left:10%; top:72%;">🦪</div>
+        <div class="organism plant" id="plant1" style="left:18%; top:63%;">🌿</div>
+        <div class="organism plant" id="plant2" style="left:35%; top:66%;">🌱</div>
+        <div class="organism plant" id="plant3" style="left:56%; top:68%;">🌿</div>
+        <div class="organism plant" id="plant4" style="left:75%; top:64%;">🌱</div>
 
         <div class="bubble" style="left:18%; animation-duration: 6s; animation-delay: 0s;"></div>
         <div class="bubble" style="left:32%; animation-duration: 8s; animation-delay: 1.2s;"></div>
@@ -432,132 +397,331 @@
         <div class="shore"></div>
       </div>
 
+      <div class="graph-wrap">
+        <canvas id="historyChart" width="900" height="220"></canvas>
+      </div>
+
       <div class="footer-row">
-        <div>Model idea: lower clarity → less light → less photosynthesis → lower oxygen</div>
-        <div>Best for classroom demonstration and concept exploration</div>
+        <div>Cause-effect model: pollution can reduce clarity and alter oxygen conditions.</div>
+        <div id="challengeStatus">Challenge inactive</div>
       </div>
     </main>
   </div>
 
   <script>
     const claritySlider = document.getElementById('clarity');
+    const runoffSlider = document.getElementById('runoff');
+    const fertilizerSlider = document.getElementById('fertilizer');
+    const wasteSlider = document.getElementById('waste');
+    const temperatureSlider = document.getElementById('temperature');
+
     const clarityLabel = document.getElementById('clarityLabel');
+    const runoffLabel = document.getElementById('runoffLabel');
+    const fertilizerLabel = document.getElementById('fertilizerLabel');
+    const wasteLabel = document.getElementById('wasteLabel');
+    const temperatureLabel = document.getElementById('temperatureLabel');
+
     const oxygenValue = document.getElementById('oxygenValue');
     const wildlifeValue = document.getElementById('wildlifeValue');
     const plantValue = document.getElementById('plantValue');
-    const turbidityValue = document.getElementById('turbidityValue');
+    const scoreValue = document.getElementById('scoreValue');
     const statusBox = document.getElementById('statusBox');
     const explanation = document.getElementById('explanation');
+    const speciesList = document.getElementById('speciesList');
+    const challengeStatus = document.getElementById('challengeStatus');
+
     const turbidityLayer = document.getElementById('turbidityLayer');
+    const algaeLayer = document.getElementById('algaeLayer');
     const sedimentLayer = document.getElementById('sedimentLayer');
     const sunRays = document.getElementById('sunRays');
-    const stormBtn = document.getElementById('stormBtn');
-    const resetBtn = document.getElementById('resetBtn');
 
-    const fishEls = ['fish1','fish2','fish3','frog1','bug1','snail1'].map(id => document.getElementById(id));
-    const plantEls = ['plant1','plant2','plant3','plant4'].map(id => document.getElementById(id));
+    const stormBtn = document.getElementById('stormBtn');
+    const cleanupBtn = document.getElementById('cleanupBtn');
+    const randomBtn = document.getElementById('randomBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const startChallengeBtn = document.getElementById('startChallengeBtn');
+    const stopChallengeBtn = document.getElementById('stopChallengeBtn');
+
+    const ctx = document.getElementById('historyChart').getContext('2d');
+
+    const species = [
+      { id: 'bass', icon: '🐟', name: 'Bass', oxygenNeed: 5.5, clarityNeed: 35, tolerance: 'moderate' },
+      { id: 'trout', icon: '🐠', name: 'Trout', oxygenNeed: 7.5, clarityNeed: 65, tolerance: 'sensitive' },
+      { id: 'frog', icon: '🐸', name: 'Frog', oxygenNeed: 5.0, clarityNeed: 30, tolerance: 'moderate' },
+      { id: 'mayfly', icon: '🪰', name: 'Mayfly larvae', oxygenNeed: 7.0, clarityNeed: 55, tolerance: 'sensitive' },
+      { id: 'mussel', icon: '🦪', name: 'Mussel', oxygenNeed: 6.2, clarityNeed: 50, tolerance: 'sensitive' }
+    ];
+
+    const plants = ['plant1','plant2','plant3','plant4'].map(id => document.getElementById(id));
+    const speciesEls = Object.fromEntries(species.map(s => [s.id, document.getElementById(s.id)]));
 
     let floatTime = 0;
+    let score = 0;
+    let history = [];
+    let challengeActive = false;
+    let challengeTimer = 30;
+    let challengeInterval = null;
 
-    function clamp(val, min, max) {
-      return Math.max(min, Math.min(max, val));
-    }
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
-    function calculateState(clarity) {
-      const c = clarity / 100;
-      const plantGrowth = clamp(Math.round(15 + c * 85), 0, 100);
-      const oxygen = clamp((2.8 + c * 6.6 + plantGrowth * 0.012).toFixed(1), 1.5, 12);
-      const wildlife = clamp(Math.round((Number(oxygen) - 2) * 12 + c * 18), 0, 100);
+    function getModel() {
+      const manualClarity = Number(claritySlider.value);
+      const runoff = Number(runoffSlider.value);
+      const fertilizer = Number(fertilizerSlider.value);
+      const waste = Number(wasteSlider.value);
+      const temperature = Number(temperatureSlider.value);
 
-      let turbidity = 'Very High';
-      if (clarity >= 75) turbidity = 'Low';
-      else if (clarity >= 50) turbidity = 'Moderate';
-      else if (clarity >= 25) turbidity = 'High';
+      const pollutionPressure = runoff * 0.42 + fertilizer * 0.23 + waste * 0.2 + temperature * 0.15;
+      const actualClarity = clamp(Math.round(manualClarity - pollutionPressure * 0.45 + 18), 0, 100);
+      const algae = clamp(Math.round(fertilizer * 0.7 + waste * 0.35 - actualClarity * 0.15), 0, 100);
+      const plantGrowth = clamp(Math.round(actualClarity * 0.72 - algae * 0.18 + 18), 0, 100);
+      const oxygen = clamp(3.2 + actualClarity * 0.055 + plantGrowth * 0.028 - temperature * 0.03 - waste * 0.018 - algae * 0.012, 1.2, 12);
+
+      let healthyCount = 0;
+      const speciesStates = species.map(s => {
+        const oxygenGap = oxygen - s.oxygenNeed;
+        const clarityGap = actualClarity - s.clarityNeed;
+        let state = 'gone';
+        if (oxygenGap >= 0.8 && clarityGap >= 8) state = 'healthy';
+        else if (oxygenGap >= -0.8 && clarityGap >= -10) state = 'stressed';
+        if (state === 'healthy') healthyCount++;
+        return { ...s, state };
+      });
+
+      const wildlifeHealth = clamp(Math.round((healthyCount / species.length) * 100 + (oxygen - 5) * 8), 0, 100);
 
       let statusText = 'Stressed habitat';
       let statusColor = 'var(--bad)';
-      let text = 'Cloudy water blocks sunlight. Plants photosynthesize less, dissolved oxygen drops, and some animals become stressed or leave.';
-
-      if (clarity >= 75) {
+      let message = 'Heavy pollution or warm conditions are stressing the pond. Less light and lower oxygen make survival harder for sensitive species.';
+      if (oxygen >= 6.5 && healthyCount >= 4) {
         statusText = 'Healthy habitat';
         statusColor = 'var(--good)';
-        text = 'Clear water allows sunlight to penetrate deeper. Plants photosynthesize more, oxygen stays higher, and fish, insects, and amphibians are more likely to thrive.';
-      } else if (clarity >= 45) {
+        message = 'The pond has enough light and oxygen for most species. Sensitive organisms are more likely to remain in the ecosystem.';
+      } else if (oxygen >= 5.2 && healthyCount >= 2) {
         statusText = 'Moderate habitat stress';
         statusColor = 'var(--warn)';
-        text = 'Moderately cloudy water reduces light reaching the lower water. Plant growth slows, oxygen can decrease, and sensitive wildlife may struggle.';
+        message = 'Some species can survive, but sensitive organisms begin to struggle as clarity and oxygen decline.';
       }
 
       return {
+        manualClarity,
+        runoff,
+        fertilizer,
+        waste,
+        temperature,
+        actualClarity,
+        algae,
         plantGrowth,
-        oxygen: Number(oxygen),
-        wildlife,
-        turbidity,
+        oxygen,
+        speciesStates,
+        healthyCount,
+        wildlifeHealth,
         statusText,
         statusColor,
-        text
+        message
       };
     }
 
-    function render() {
-      const clarity = Number(claritySlider.value);
-      const state = calculateState(clarity);
+    function updateLabels(model) {
+      clarityLabel.textContent = model.actualClarity + '%';
+      runoffLabel.textContent = model.runoff + '%';
+      fertilizerLabel.textContent = model.fertilizer + '%';
+      wasteLabel.textContent = model.waste + '%';
+      temperatureLabel.textContent = model.temperature + '%';
+      oxygenValue.textContent = model.oxygen.toFixed(1) + ' mg/L';
+      wildlifeValue.textContent = model.wildlifeHealth + '%';
+      plantValue.textContent = model.plantGrowth + '%';
+      scoreValue.textContent = score;
+      statusBox.textContent = model.statusText;
+      statusBox.style.background = model.statusColor;
+      explanation.textContent = model.message;
+    }
 
-      clarityLabel.textContent = `${clarity}%`;
-      oxygenValue.textContent = `${state.oxygen.toFixed(1)} mg/L`;
-      wildlifeValue.textContent = `${state.wildlife}%`;
-      plantValue.textContent = `${state.plantGrowth}%`;
-      turbidityValue.textContent = state.turbidity;
-      statusBox.textContent = state.statusText;
-      statusBox.style.background = state.statusColor;
-      explanation.textContent = state.text;
+    function renderSpecies(model) {
+      speciesList.innerHTML = '';
+      model.speciesStates.forEach((s, i) => {
+        const row = document.createElement('div');
+        row.className = 'species-item';
+        const statusClass = s.state === 'healthy' ? 'alive' : (s.state === 'stressed' ? 'stressed' : 'gone');
+        const statusText = s.state === 'healthy' ? 'Healthy' : (s.state === 'stressed' ? 'Stressed' : 'Missing');
+        row.innerHTML = `<div>${s.icon}</div><div><div class="name">${s.name}</div><div class="tol">${s.tolerance} tolerance</div></div><div class="${statusClass}">${statusText}</div>`;
+        speciesList.appendChild(row);
 
-      const murk = 1 - clarity / 100;
+        const el = speciesEls[s.id];
+        let opacity = 0.18;
+        if (s.state === 'healthy') opacity = 0.98;
+        else if (s.state === 'stressed') opacity = 0.45;
+        const dx = Math.sin(floatTime / 18 + i * 1.7) * 6;
+        const dy = Math.cos(floatTime / 21 + i * 1.2) * 4;
+        const scale = s.state === 'healthy' ? 1 : (s.state === 'stressed' ? 0.9 : 0.78);
+        el.style.opacity = opacity;
+        el.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+      });
+    }
+
+    function renderEnvironment(model) {
+      const murk = 1 - model.actualClarity / 100;
       turbidityLayer.style.opacity = (0.12 + murk * 0.72).toFixed(2);
-      sedimentLayer.style.opacity = (0.08 + murk * 0.82).toFixed(2);
-      sunRays.style.opacity = (0.18 + (clarity / 100) * 0.65).toFixed(2);
+      sedimentLayer.style.opacity = (0.08 + (model.runoff / 100) * 0.82).toFixed(2);
+      algaeLayer.style.opacity = (model.algae / 100 * 0.8).toFixed(2);
+      sunRays.style.opacity = (0.16 + (model.actualClarity / 100) * 0.68).toFixed(2);
 
-      const plantScale = 0.75 + state.plantGrowth / 180;
-      plantEls.forEach((el, i) => {
-        const fade = 0.35 + state.plantGrowth / 110;
+      const plantScale = 0.72 + model.plantGrowth / 180;
+      plants.forEach((el, i) => {
         const sway = Math.sin(floatTime / 12 + i) * 4;
+        const fade = 0.3 + model.plantGrowth / 110;
         el.style.opacity = fade.toFixed(2);
         el.style.transform = `translateY(${sway}px) scale(${plantScale.toFixed(2)})`;
       });
-
-      fishEls.forEach((el, i) => {
-        let opacity = 0.25 + state.wildlife / 120;
-        if (state.wildlife < 35 && i >= 3) opacity *= 0.45;
-        if (state.wildlife < 20 && i >= 1) opacity *= 0.35;
-
-        const driftX = Math.sin(floatTime / 18 + i * 1.7) * (6 + clarity / 25);
-        const driftY = Math.cos(floatTime / 22 + i * 1.2) * 4;
-        const scale = 0.9 + state.wildlife / 260;
-        el.style.opacity = clamp(opacity, 0.08, 1).toFixed(2);
-        el.style.transform = `translate(${driftX}px, ${driftY}px) scale(${scale.toFixed(2)})`;
-      });
     }
 
-    claritySlider.addEventListener('input', render);
+    function pushHistory(model) {
+      history.push({ oxygen: model.oxygen, clarity: model.actualClarity, wildlife: model.wildlifeHealth });
+      if (history.length > 50) history.shift();
+    }
+
+    function drawChart() {
+      const canvas = ctx.canvas;
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = '#c7dce8';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const y = 20 + i * ((h - 40) / 5);
+        ctx.beginPath();
+        ctx.moveTo(36, y);
+        ctx.lineTo(w - 12, y);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#527184';
+      ctx.font = '12px Arial';
+      ctx.fillText('100', 8, 24);
+      ctx.fillText('0', 16, h - 16);
+
+      function drawLine(values, maxY, color) {
+        if (values.length < 2) return;
+        ctx.beginPath();
+        values.forEach((v, i) => {
+          const x = 36 + i * ((w - 52) / Math.max(values.length - 1, 1));
+          const y = h - 20 - (v / maxY) * (h - 40);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+
+      drawLine(history.map(d => d.clarity), 100, '#2f86c7');
+      drawLine(history.map(d => d.wildlife), 100, '#2d9b57');
+      drawLine(history.map(d => d.oxygen * 8.33), 100, '#c94848');
+
+      ctx.fillStyle = '#2f86c7'; ctx.fillText('Clarity', w - 210, 18);
+      ctx.fillStyle = '#2d9b57'; ctx.fillText('Wildlife', w - 150, 18);
+      ctx.fillStyle = '#c94848'; ctx.fillText('Oxygen', w - 82, 18);
+    }
+
+    function updateScore(model) {
+      const scoreDelta = Math.max(0, Math.round(model.oxygen - 4) + model.healthyCount * 2 + Math.round(model.actualClarity / 25));
+      score = scoreDelta;
+    }
+
+    function tick() {
+      floatTime += 1;
+      const model = getModel();
+      updateScore(model);
+      updateLabels(model);
+      renderSpecies(model);
+      renderEnvironment(model);
+      pushHistory(model);
+      drawChart();
+
+      if (challengeActive) {
+        if (model.oxygen >= 6.5 && model.healthyCount >= 4) {
+          challengeStatus.textContent = `Challenge running: ${challengeTimer}s left`;
+        } else {
+          challengeStatus.textContent = `Challenge running: habitat below target, fix conditions before time ends`;
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function startChallenge() {
+      if (challengeInterval) clearInterval(challengeInterval);
+      challengeActive = true;
+      challengeTimer = 30;
+      challengeStatus.textContent = 'Challenge running: 30s left';
+      challengeInterval = setInterval(() => {
+        challengeTimer--;
+        const model = getModel();
+        if (challengeTimer <= 0) {
+          clearInterval(challengeInterval);
+          challengeInterval = null;
+          challengeActive = false;
+          if (model.oxygen >= 6.5 && model.healthyCount >= 4) {
+            challengeStatus.textContent = 'Challenge complete: you kept the pond healthy';
+            score += 25;
+          } else {
+            challengeStatus.textContent = 'Challenge ended: pond conditions were not strong enough';
+          }
+          scoreValue.textContent = score;
+        }
+      }, 1000);
+    }
+
+    function stopChallenge() {
+      challengeActive = false;
+      if (challengeInterval) clearInterval(challengeInterval);
+      challengeInterval = null;
+      challengeStatus.textContent = 'Challenge inactive';
+    }
+
+    [claritySlider, runoffSlider, fertilizerSlider, wasteSlider, temperatureSlider].forEach(slider => {
+      slider.addEventListener('input', () => {
+        // live updates handled by animation loop
+      });
+    });
 
     stormBtn.addEventListener('click', () => {
-      claritySlider.value = Math.max(5, Number(claritySlider.value) - 35);
-      render();
+      runoffSlider.value = clamp(Number(runoffSlider.value) + 28, 0, 100);
+      claritySlider.value = clamp(Number(claritySlider.value) - 12, 0, 100);
+    });
+
+    cleanupBtn.addEventListener('click', () => {
+      runoffSlider.value = clamp(Number(runoffSlider.value) - 18, 0, 100);
+      fertilizerSlider.value = clamp(Number(fertilizerSlider.value) - 15, 0, 100);
+      wasteSlider.value = clamp(Number(wasteSlider.value) - 14, 0, 100);
+      claritySlider.value = clamp(Number(claritySlider.value) + 10, 0, 100);
+    });
+
+    randomBtn.addEventListener('click', () => {
+      const events = [
+        () => { runoffSlider.value = clamp(Number(runoffSlider.value) + 22, 0, 100); },
+        () => { fertilizerSlider.value = clamp(Number(fertilizerSlider.value) + 20, 0, 100); },
+        () => { wasteSlider.value = clamp(Number(wasteSlider.value) + 18, 0, 100); },
+        () => { temperatureSlider.value = clamp(Number(temperatureSlider.value) + 16, 0, 100); },
+        () => { claritySlider.value = clamp(Number(claritySlider.value) + 10, 0, 100); }
+      ];
+      events[Math.floor(Math.random() * events.length)]();
     });
 
     resetBtn.addEventListener('click', () => {
-      claritySlider.value = 70;
-      render();
+      claritySlider.value = 72;
+      runoffSlider.value = 20;
+      fertilizerSlider.value = 15;
+      wasteSlider.value = 12;
+      temperatureSlider.value = 25;
+      history = [];
+      score = 0;
+      stopChallenge();
     });
 
-    function animate() {
-      floatTime += 1;
-      render();
-      requestAnimationFrame(animate);
-    }
+    startChallengeBtn.addEventListener('click', startChallenge);
+    stopChallengeBtn.addEventListener('click', stopChallenge);
 
-    render();
-    animate();
+    tick();
   </script>
 </body>
 </html>
